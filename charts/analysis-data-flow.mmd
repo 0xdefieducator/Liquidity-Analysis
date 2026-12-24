@@ -1,0 +1,37 @@
+---
+config:
+  theme: base
+  flowchart:
+    wrappingWidth: 420
+    nodeSpacing: 30
+    rankSpacing: 35
+  themeVariables:
+    primaryColor: '#eaf2ff'
+    primaryTextColor: '#16345b'
+    primaryBorderColor: '#608bc2'
+    lineColor: '#608bc2'
+    fontFamily: Arial
+    fontSize: 14px
+    clusterBkg: '#f7faff'
+    clusterBorder: '#b6cce5'
+---
+flowchart TB
+    EX["Exchange feeds"] --> RAW["HDB quote table<br/>Tick-by-tick order books<br/>Millions of updates per pair per day<br/>~6 months<br/>5 unique symbol–exchange pairs"]
+    RAW --> SAMPLE
+    SAMPLE --> S
+    SAMPLE["Filter by date, pair and exchange<br/>Read dates in 4 chunks to manage memory"]
+    SAMPLE --> D
+    SAMPLE --> L
+    subgraph CALC[Calculations in q]
+      D["DEPTH<br/>Midpoint from best bid and ask<br/>Sum volumes within 100 and 200 bps (1% and 2%)<br/>Average best-level bid and ask volumes"]
+      L["SLIPPAGE<br/>Fixed DOT trade sizes<br/>Consume successive price levels<br/>Weighted deviation from best price"]
+      D --> DA["Daily average band depth<br/>Daily median top-of-book depth<br/>15-day MA"]
+      L --> LA["Average bid and ask slippage<br/>30-day MA"]
+      S["SPREADS<br/>Top-of-book spread and weighted spreads<br/>5k, 10k and 15k DOT quantities"]
+      S --> SA["Daily median<br/>30-day MA"]
+    end
+    DA --> COMP
+    LA --> COMP
+    SA --> COMP
+    COMP["Join market series by date<br/>Compare depth on linear and logarithmic scales<br/>Compare slippage and spreads at selected sizes"]
+    COMP --> REPORT["Liquidity comparisons and study findings<br/>Depth, slippage and spreads across venues"]
