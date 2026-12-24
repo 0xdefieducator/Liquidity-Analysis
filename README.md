@@ -1,14 +1,16 @@
-# Polkadot (DOT) liquidity across exchanges
+# Large-scale order book analysis with kdb+ and q
 
-Where could a trader buy or sell a large amount of DOT, the native token of the Polkadot blockchain, with the least price impact? I used **kdb+ and q** to compare order book depth, slippage and spreads across five markets using nearly six months of tick-by-tick data collected directly from four exchanges.
+I used **kdb+ and q** to analyze nearly six months of tick-by-tick order book data collected directly from four exchanges. Across five markets for DOT, the native token of the Polkadot blockchain, I measured how liquidity changed over time using depth, slippage and spreads.
 
-**One finding** — On Gate.io, the spread for 15,000 DOT nearly halved while the gap between the best buy and sell prices widened slightly. A trader looking only at the best prices would have missed the improvement for larger orders.
+**Each market generated millions of quote updates per day.** Every update contained four lists recording buy prices, buy quantities, sell prices and sell quantities across multiple price levels. At an illustrative five million updates per market per day, five markets would generate **4.5 billion records in 180 days**.
 
 [Research code](dot_liquidity.q) · [Charts](charts/) · [September report (Word)](Parity%20DOT%20Liquidity%20Analysis%20copy.docx) · [Methods](#methods-and-data)
 
 ## How the analysis works
 
-I drew samples from millions of daily quote updates per market, simulated trades at different sizes and compared the results over time. The diagram shows the September report’s methodology.
+To manage memory, I queried the kdb+ `quote` table in four date ranges, sampled each market at regular intervals and released intermediate tables between steps. For each sampled order book, I worked through the price levels to measure available liquidity and simulate trades of different sizes. I then aligned the results by date to compare exchanges.
+
+The diagram shows the September report’s methodology.
 
 [![Exchange feeds flow into the kdb+ quote table, where q filters order books and calculates depth, slippage and spreads](charts/analysis-data-flow.png)](charts/analysis-data-flow.png)
 
@@ -43,8 +45,6 @@ Other markets · [OKX](charts/spread-okx-dotusdt.jpg) · [Crypto.com DOT/USDT](c
 ## Methods and data
 
 I compared DOT/USDT on OKX, KuCoin, Gate.io and Crypto.com, plus DOT/USD on Crypto.com. The depth and slippage charts span May to early November 2024. The spread charts come from the September report covering May through August.
-
-Each order book update contains four lists of prices and quantities, one pair for buyers and one for sellers. At an illustrative five million updates per market per day, five markets over 180 days would produce **4.5 billion records**. To manage memory, I queried the kdb+ `quote` table in four date ranges and released intermediate tables between steps.
 
 <details>
 <summary><strong>Calculations and smoothing</strong></summary>
