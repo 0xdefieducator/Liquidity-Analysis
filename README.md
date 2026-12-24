@@ -16,15 +16,15 @@ A trading team needs to know how much it can buy or sell close to the current pr
 
 An exchange’s **order book** lists what buyers are willing to pay and what sellers are asking, along with the quantity available at each price. Every time someone places, changes or cancels an order, the available liquidity can change. The exchange feeds captured those changes tick by tick.
 
-The challenge was to compare markets that update at different rates. A busy minute can generate far more records than a quiet one. Averaging every update would give that busy minute more influence over the daily result.
+The analysis compared order book snapshots across five markets. Each snapshot captured available buy and sell quantities at multiple price levels.
 
 I handled this in three steps in **kdb+ and q**.
 
 1. **Query the history in batches.** I filtered the historical `quote` table by trading pair and exchange, split the date range into four parts and released intermediate tables to manage memory.
-2. **Sample on a common clock.** I selected the first recorded book in each time interval. On the saved script’s ten-minute grid, that gives up to 144 snapshots per market per day, or **129,600 snapshots** across five markets over an illustrative 180 days.
+2. **Use order book snapshots.** I worked with snapshots of the available bids and asks for each market.
 3. **Calculate and compare.** For each snapshot, I worked through the buy and sell orders at successive prices. I repeated the calculations for different trade sizes, then aligned the results by date to compare exchanges.
 
-Sampling makes longer-term trends easier to compare. It can also miss a brief drop in liquidity between snapshots.
+The results show liquidity in the recorded snapshots. Changes between snapshots are not captured in these comparisons.
 
 ## What changed across exchanges
 
